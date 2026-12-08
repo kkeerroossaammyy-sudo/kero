@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وزنك بلس | متجر الصحة والتغذية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f7f8fa;color:#222}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:#176b45;color:white}
+button:hover{opacity:.88}
+header{background:#fff;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;box-shadow:0 2px 12px #0000000d;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:bold;color:#176b45}
+nav{display:flex;gap:9px;flex-wrap:wrap}
+nav button{background:#edf5ef;color:#176b45}
+.hero{margin:25px auto;width:90%;max-width:1200px;background:linear-gradient(120deg,#124c36,#269361);color:white;border-radius:18px;padding:45px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hero h1{font-size:clamp(27px,5vw,43px);margin:0 0 12px}
+.hero p{line-height:1.8}
+.hero button{background:white;color:#176b45;font-weight:bold}
+.container{width:90%;max-width:1200px;margin:25px auto}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input,select,textarea{padding:12px;border:1px solid #ddd;border-radius:9px;background:white;min-width:0}
+.filters input{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.product{background:white;border-radius:14px;overflow:hidden;box-shadow:0 3px 14px #0000000b}
+.product img{width:100%;height:190px;object-fit:cover;background:#eee}
+.product-info{padding:14px}
+.product h3{margin:5px 0 10px}
+.price{font-size:19px;color:#176b45;font-weight:bold}
+.old-price{text-decoration:line-through;color:#999;font-size:13px;margin-right:7px}
+.product-actions{display:flex;gap:7px;margin-top:12px}
+.product-actions button{flex:1;padding:9px 5px}
+.heart{background:#f8e9ed;color:#c22}
+.panel{background:white;padding:20px;border-radius:13px;margin:20px 0;box-shadow:0 3px 12px #00000009}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;padding:22px;border-radius:15px;width:100%;max-width:600px;max-height:90vh;overflow:auto}
+.close{float:left;background:#eee;color:#333}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%}
+.full{grid-column:1/-1}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:12px 0}
+.item button{padding:7px 10px}
+.danger{background:#b72c36}
+.secondary{background:#edf3ef;color:#176b45}
+footer{text-align:center;background:#173e30;color:white;padding:30px;margin-top:50px}
+.admin-dot{position:fixed;bottom:10px;left:10px;background:#777;width:15px;height:15px;padding:0;border-radius:50%;z-index:10}
+.hidden{display:none!important}
+.notice{padding:12px;background:#eaf6ed;border-radius:8px;margin:12px 0;color:#176b45}
+@media(max-width:600px){header{position:static}.hero{padding:30px 20px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.product img{height:165px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">وزنك بلس ✦</div>
+ <nav>
+  <button onclick="showSection('home')">الرئيسية</button>
+  <button onclick="showSection('orders')">طلباتي</button>
+  <button onclick="showCart()">🛒 السلة <span id="cartCount">0</span></button>
+  <button onclick="showFavorites()">❤️ المفضلة</button>
+ </nav>
+</header>
+
+<section class="hero" id="home">
+ <div>
+  <h1>ابدأ رحلتك نحو نمط حياة صحي</h1>
+  <p>اكتشف منتجات التغذية والوجبات عالية السعرات واختر ما يناسب احتياجاتك.</p>
+  <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">تسوق الآن</button>
+ </div>
+ <div style="font-size:85px">🥗</div>
+</section>
+
+<main class="container" id="products">
+ <div class="section-title">
+  <h2>منتجاتنا</h2>
+  <span id="productCount"></span>
+ </div>
+ <div class="filters">
+  <input id="search" placeholder="ابحث عن منتج..." oninput="renderProducts()">
+  <select id="category" onchange="renderProducts()">
+   <option value="all">كل الأقسام</option>
+   <option>بروتين</option><option>جينر</option><option>فيتامينات</option>
+   <option>وجبات</option><option>زيوت وبذور</option>
+  </select>
+  <select id="sort" onchange="renderProducts()">
+   <option value="default">الترتيب الافتراضي</option>
+   <option value="low">السعر: الأقل أولاً</option>
+   <option value="high">السعر: الأعلى أولاً</option>
+  </select>
+ </div>
+ <div class="grid" id="productGrid"></div>
+</main>
+
+<section class="container hidden" id="orders">
+ <h2>طلباتي</h2>
+ <div class="panel" id="ordersList"></div>
+</section>
+
+<section class="container hidden" id="admin">
+ <h2>لوحة الإدارة</h2>
+ <div class="panel">
+  <h3>إضافة منتج جديد</h3>
+  <div class="form-grid">
+   <input id="newName" placeholder="اسم المنتج">
+   <input id="newPrice" type="number" placeholder="السعر">
+   <select id="newCategory">
+    <option>بروتين</option><option>جينر</option><option>فيتامينات</option><option>وجبات</option><option>زيوت وبذور</option>
+   </select>
+   <input id="newImage" placeholder="رابط صورة المنتج">
+   <textarea id="newDesc" class="full" placeholder="وصف المنتج"></textarea>
+   <button class="full" onclick="addProduct()">إضافة المنتج</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>إدارة المنتجات</h3>
+  <div id="adminProducts"></div>
+ </div>
+ <div class="panel">
+  <h3>إدارة الطلبات</h3>
+  <div id="adminOrders"></div>
+ </div>
+ <button class="danger" onclick="logout()">تسجيل الخروج</button>
+</section>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <button class="close" onclick="closeModal()">إغلاق ✕</button>
+  <div id="modalContent"></div>
+ </div>
+</div>
+
+<footer>
+ <h2>وزنك بلس</h2>
+ <p>منتجات التغذية والصحة في مكان واحد</p>
+ <p>© 2026 جميع الحقوق محفوظة</p>
+</footer>
+
+<button class="admin-dot" title="الإدارة" onclick="adminLogin()"></button>
+
+<script>
+const defaultProducts=[
+{id:1,name:"بروتين واي",price:950,category:"بروتين",desc:"مسحوق بروتين لدعم احتياجاتك الغذائية.",image:"https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=600"},
+{id:2,name:"جينر لزيادة السعرات",price:1200,category:"جينر",desc:"مكمل غذائي عالي السعرات.",image:"https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?w=600"},
+{id:3,name:"فيتامينات متعددة",price:350,category:"فيتامينات",desc:"مجموعة من الفيتامينات والمعادن.",image:"https://images.unsplash.com/photo-1550572017-edd951b55104?w=600"},
+{id:4,name:"زبدة الفول السوداني",price:180,category:"وجبات",desc:"وجبة غنية بالطاقة والبروتين.",image:"https://images.unsplash.com/photo-1505576633757-0ac1084af824?w=600"},
+{id:5,name:"الشوفان",price:100,category:"وجبات",desc:"اختيار مناسب لوجبات الإفطار.",image:"https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=600"},
+{id:6,name:"بذور الشيا",price:140,category:"زيوت وبذور",desc:"بذور غنية بالألياف.",image:"https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=600"},
+{id:7,name:"زيت الزيتون",price:260,category:"زيوت وبذور",desc:"زيت زيتون للاستخدام الغذائي.",image:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600"},
+{id:8,name:"مكسرات مشكلة",price:300,category:"وجبات",desc:"خليط مكسرات لوجبة خفيفة.",image:"https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=600"},
+{id:9,name:"بروتين نباتي",price:850,category:"بروتين",desc:"مصدر بروتين نباتي.",image:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600"},
+{id:10,name:"تمر طبيعي",price:120,category:"وجبات",desc:"تمر مناسب كوجبة خفيفة.",image:"https://images.unsplash.com/photo-1590080877777-1c8d4b7e8b0e?w=600"},
+{id:11,name:"جينر اقتصادي",price:750,category:"جينر",desc:"خيار اقتصادي لزيادة السعرات.",image:"https://images.unsplash.com/photo-1546483875-ad9014c88eba?w=600"},
+{id:12,name:"بذور الكتان",price:90,category:"زيوت وبذور",desc:"بذور تستخدم ضمن النظام الغذائي.",image:"https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=600"}
+];
+
+function load(key,fallback){
+ try{let x=JSON.parse(localStorage.getItem(key));return x===null?fallback:x}
+ catch(e){return fallback}
+}
+let products=load("wp_products",defaultProducts);
+let cart=load("wp_cart",[]);
+let favorites=load("wp_favorites",[]);
+let orders=load("wp_orders",[]);
+let isAdmin=false;
+
+function save(){
+ localStorage.setItem("wp_products",JSON.stringify(products));
+ localStorage.setItem("wp_cart",JSON.stringify(cart));
+ localStorage.setItem("wp_favorites",JSON.stringify(favorites));
+ localStorage.setItem("wp_orders",JSON.stringify(orders));
+}
+function money(n){return Number(n).toLocaleString("ar-EG")+" جنيه"}
+function renderProducts(){
+ let q=document.getElementById("search").value.trim().toLowerCase();
+ let cat=document.getElementById("category").value;
+ let sort=document.getElementById("sort").value;
+ let list=products.filter(p=>(cat==="all"||p.category===cat)&&(p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)));
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);
+ if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ document.getElementById("productCount").textContent=list.length+" منتج";
+ document.getElementById("productGrid").innerHTML=list.map(p=>`
+ <article class="product">
+ <img src="${safe(p.image)}" alt="${safe(p.name)}" onerror="this.src='https://placehold.co/500x350?text=Product'">
+ <div class="product-info">
+ <small>${safe(p.category)}</small><h3>${safe(p.name)}</h3>
+ <p>${safe(p.desc)}</p><div class="price">${money(p.price)}</div>
+ <div class="product-actions">
+ <button onclick="addToCart(${p.id})">أضف للسلة</button>
+ <button class="heart" onclick="toggleFavorite(${p.id})">${favorites.includes(p.id)?"♥":"♡"}</button>
+ </div></div></article>`).join("");
+ updateCartCount();
+}
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function addToCart(id){
+ let item=cart.find(x=>x.id===id);
+ if(item)item.qty++;else cart.push({id,qty:1});
+ save();updateCartCount();alert("تمت إضافة المنتج للسلة");
+}
+function updateCartCount(){
+ document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
+}
+function toggleFavorite(id){
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ save();renderProducts();
+}
+function showModal(html){
+ document.getElementById("modalContent").innerHTML=html;
+ document.getElementById("modal").style.display="flex";
+}
+function closeModal(){document.getElementById("modal").style.display="none"}
+function showCart(){
+ let rows=cart.map(x=>{
+ let p=products.find(p=>p.id===x.id);
+ return p?`<div class="item"><span>${safe(p.name)} × ${x.qty}</span><b>${money(p.price*x.qty)}</b><button class="danger" onclick="removeCart(${p.id})">حذف</button></div>`:"";
+ }).join("");
+ let total=cart.reduce((s,x)=>{let p=products.find(p=>p.id===x.id);return s+(p?p.price*x.qty:0)},0);
+ showModal(`<h2>سلة المشتريات</h2>${rows||"<p>السلة فارغة</p>"}
+ <h3>الإجمالي: ${money(total)}</h3>
+ <div class="form-grid"><input id="coupon" class="full" placeholder="كود الخصم">
+ <button class="full secondary" onclick="applyCoupon(${total})">تطبيق الكوبون</button></div>
+ <p id="couponResult"></p>
+ <button onclick="checkout()">إتمام الطلب</button>`);
+}
+let discount=0;
+function applyCoupon(total){
+ let code=document.getElementById("coupon").value.trim().toUpperCase();
+ discount=code==="FIRST10"?Math.round(total*.10):code==="SAVE50"?50:0;
+ document.getElementById("couponResult").textContent=discount?"تم تطبيق الخصم: "+money(discount):"كود غير صحيح";
+}
+function removeCart(id){cart=cart.filter(x=>x.id!==id);save();showCart()}
+function checkout(){
+ if(!cart.length)return alert("السلة فارغة");
+ let total=cart.reduce((s,x)=>{let p=products.find(p=>p.id===x.id);return s+(p?p.price*x.qty:0)},0);
+ showModal(`<h2>بيانات التوصيل</h2>
+ <div class="form-grid">
+ <input id="customer" placeholder="الاسم بالكامل">
+ <input id="phone" placeholder="رقم الهاتف">
+ <input id="address" class="full" placeholder="العنوان بالتفصيل">
+ <textarea id="notes" class="full" placeholder="ملاحظات إضافية"></textarea>
+ </div><h3>الإجمالي: ${money(Math.max(0,total-discount))}</h3>
+ <button onclick="placeOrder()">تأكيد الطلب</button>`);
+}
+function placeOrder(){
+ let name=document.getElementById("customer").value.trim();
+ let phone=document.getElementById("phone").value.trim();
+ let address=document.getElementById("address").value.trim();
+ if(!name||!phone||!address)return alert("من فضلك املأ البيانات المطلوبة");
+ let total=cart.reduce((s,x)=>{let p=products.find(p=>p.id===x.id);return s+(p?p.price*x.qty:0)},0);
+ let order={id:Date.now(),name,phone,address,notes:document.getElementById("notes").value,items:cart.map(x=>({...x})),total:Math.max(0,total-discount),status:"قيد المراجعة",date:new Date().toLocaleString("ar-EG")};
+ orders.unshift(order);cart=[];discount=0;save();closeModal();updateCartCount();
+ alert("تم تسجيل طلبك بنجاح. رقم الطلب: "+order.id);
+}
+function showFavorites(){
+ let list=products.filter(p=>favorites.includes(p.id));
+ showModal("<h2>المفضلة</h2>"+(list.map(p=>`<div class="item">${safe(p.name)} - ${money(p.price)} <button onclick="addToCart(${p.id})">أضف للسلة</button></div>`).join("")||"لا توجد منتجات بالمفضلة"));
+}
+function showSection(section){
+ ["home","products","orders","admin"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ if(section==="home"){document.getElementById("home").classList.remove("hidden");document.getElementById("products").classList.remove("hidden")}
+ if(section==="orders"){document.getElementById("orders").classList.remove("hidden");renderOrders()}
+ if(section==="admin"&&isAdmin){document.getElementById("admin").classList.remove("hidden");renderAdmin()}
+ window.scrollTo(0,0);
+}
+function renderOrders(){
+ document.getElementById("ordersList").innerHTML=orders.map(o=>`
+ <div class="item"><div><b>طلب #${o.id}</b><br>${safe(o.date)}<br>${money(o.total)}<br>الحالة: ${safe(o.status)}</div>
+ ${o.status==="قيد المراجعة"?`<button class="danger" onclick="cancelOrder(${o.id})">إلغاء الطلب</button>`:""}</div>`).join("")||"لا توجد طلبات حتى الآن";
+}
+function cancelOrder(id){
+ let o=orders.find(x=>x.id===id);
+ if(o&&o.status==="قيد المراجعة"){o.status="ملغي";save();renderOrders()}
+}
+function adminLogin(){
+ let pass=prompt("أدخل كلمة مرور الإدارة");
+ if(pass==="533"){isAdmin=true;showSection("admin")}
+ else if(pass!==null)alert("كلمة المرور غير صحيحة");
+}
+function logout(){isAdmin=false;showSection("home")}
+function addProduct(){
+ let name=document.getElementById("newName").value.trim();
+ let price=Number(document.getElementById("newPrice").value);
+ let category=document.getElementById("newCategory").value;
+ let image=document.getElementById("newImage").value.trim();
+ let desc=document.getElementById("newDesc").value.trim();
+ if(!name||!price||price<1)return alert("أدخل اسم المنتج وسعرًا صحيحًا");
+ products.unshift({id:Date.now(),name,price,category,image:image||"https://placehold.co/500x350?text=Product",desc});
+ save();renderAdmin();renderProducts();
+ ["newName","newPrice","newImage","newDesc"].forEach(id=>document.getElementById(id).value="");
+ alert("تمت إضافة المنتج");
+}
+function deleteProduct(id){
+ if(confirm("هل تريد حذف المنتج؟")){products=products.filter(p=>p.id!==id);cart=cart.filter(x=>x.id!==id);favorites=favorites.filter(x=>x!==id);save();renderAdmin();renderProducts()}
+}
+function editPrice(id){
+ let p=products.find(x=>x.id===id);
+ let value=prompt("اكتب السعر الجديد",p.price);
+ if(value!==null&&Number(value)>0){p.price=Number(value);save();renderAdmin();renderProducts()}
+}
+function changeStatus(id){
+ let o=orders.find(x=>x.id===id);
+ let status=prompt("اكتب الحالة: قيد المراجعة / تم التأكيد / جاري الشحن / تم التسليم / ملغي",o.status);
+ if(status){o.status=status;save();renderAdmin()}
+}
+function renderAdmin(){
+ document.getElementById("adminProducts").innerHTML=products.map(p=>`
+ <div class="item"><span>${safe(p.name)} - ${money(p.price)}</span>
+ <span><button class="secondary" onclick="editPrice(${p.id})">تعديل السعر</button>
+ <button class="danger" onclick="deleteProduct(${p.id})">حذف</button></span></div>`).join("");
+ document.getElementById("adminOrders").innerHTML=orders.map(o=>`
+ <div class="item"><span>#${o.id} - ${safe(o.name)} - ${money(o.total)}<br>${safe(o.phone)}<br>${safe(o.address)}<br>${safe(o.status)}</span>
+ <button onclick="changeStatus(${o.id})">تغيير الحالة</button></div>`).join("")||"لا توجد طلبات";
+}
+renderProducts();
+updateCartCount();
+</script>
+</body>
+</html>
